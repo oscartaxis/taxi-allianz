@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Registo de Serviço</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --azul: #1a3a5c;
+      --azul-claro: #2563a8;
+      --creme: #f7f5f0;
+      --cinza-leve: #eceae4;
+      --texto: #1c1c1c;
+      --texto-fraco: #6b6b6b;
+      --verde: #1a7a4a;
+      --vermelho: #c0392b;
+      --borda: #d0cdc6;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--creme);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--texto);
+    }
+
+    header {
+      background: var(--azul);
+      color: white;
+      padding: 18px 20px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header .empresa {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 3px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .form-container {
+      padding: 20px 16px 100px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .secao {
+      background: white;
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--borda);
+    }
+
+    .secao-titulo {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--azul-claro);
+      margin-bottom: 14px;
+    }
+
+    .campo {
+      margin-bottom: 14px;
+    }
+
+    .campo:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--texto-fraco);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 16px; /* 16px evita zoom no iOS */
+      border: 1.5px solid var(--borda);
+      border-radius: 10px;
+      background: var(--creme);
+      color: var(--texto);
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+    }
+
+    input:focus {
+      border-color: var(--azul-claro);
+      background: white;
+    }
+
+    /* Campo de km com toggle Local */
+    .km-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .km-row input {
+      flex: 1;
+    }
+
+    .btn-local {
+      padding: 13px 14px;
+      background: var(--cinza-leve);
+      border: 1.5px solid var(--borda);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--texto-fraco);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-local.ativo {
+      background: var(--azul);
+      border-color: var(--azul);
+      color: white;
+    }
+
+    /* Portagens row */
+    .portagens-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .portagens-row input {
+      flex: 1;
+    }
+
+    .sem-portagem {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--texto-fraco);
+      padding: 6px 0;
+    }
+
+    .sem-portagem input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      accent-color: var(--azul-claro);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Resumo dos cálculos */
+    .resumo {
+      background: var(--azul);
+      color: white;
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .resumo-titulo {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 14px;
+    }
+
+    .resumo-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 14px;
+      opacity: 0.85;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .resumo-linha:last-child {
+      border-bottom: none;
+    }
+
+    .resumo-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .resumo-total span:first-child {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .resumo-total span:last-child {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    /* Botão guardar */
+    .btn-guardar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 20px;
+      background: var(--azul);
+      z-index: 10;
+    }
+
+    .btn-guardar button {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: block;
+      padding: 16px;
+      background: var(--azul-claro);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-guardar button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-guardar button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Estados de feedback */
+    .feedback {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      text-align: center;
+      z-index: 100;
+      width: 85%;
+      max-width: 320px;
+    }
+
+    .feedback.visivel {
+      display: block;
+    }
+
+    .feedback-icone {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .feedback-titulo {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feedback-texto {
+      font-size: 14px;
+      color: var(--texto-fraco);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .feedback button {
+      padding: 12px 24px;
+      background: var(--azul-claro);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 99;
+    }
+
+    .overlay.visivel {
+      display: block;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="empresa">Rede Transportes Táxis</div>
+  <h1>Registar Serviço Allianz</h1>
+</header>
+
+<div class="form-container">
+
+  <!-- SECÇÃO: Dados do serviço -->
+  <div class="secao">
+    <div class="secao-titulo">Serviço</div>
+
+    <div class="campo">
+      <label for="data">Data do serviço</label>
+      <input type="date" id="data" required>
+    </div>
+
+    <div class="campo">
+      <label for="sinistrado">Nome do sinistrado</label>
+      <input type="text" id="sinistrado" placeholder="Ex: Alfredo Pereira" autocomplete="off">
+    </div>
+
+    <div class="campo">
+      <label for="motivo">Motivo do serviço</label>
+      <input type="text" id="motivo" placeholder="Ex: Fisioterapia, Consulta…" autocomplete="off">
+    </div>
+  </div>
+
+  <!-- SECÇÃO: Percurso -->
+  <div class="secao">
+    <div class="secao-titulo">Percurso</div>
+
+    <div class="campo">
+      <label for="base">Base / Residência do sinistrado</label>
+      <input type="text" id="base" placeholder="Ex: Vialonga" autocomplete="off">
+    </div>
+
+    <div class="campo">
+      <label for="destino">Destino (Rede Clínica)</label>
+      <input type="text" id="destino" placeholder="Ex: Fisiatris, CUF Belém…" autocomplete="off">
+    </div>
+  </div>
+
+  <!-- SECÇÃO: Valores -->
+  <div class="secao">
+    <div class="secao-titulo">Valores</div>
+
+    <div class="campo">
+      <label for="horas">Horas de espera</label>
+      <input type="number" id="horas" placeholder="Ex: 1.5" step="0.5" min="0">
+    </div>
+
+    <div class="campo">
+      <label>Km totais</label>
+      <div class="km-row">
+        <input type="number" id="km" placeholder="Ex: 80" step="1" min="0">
+        <button type="button" class="btn-local" id="btnLocal" onclick="toggleLocal()">Local</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Portagens</label>
+      <div class="portagens-row">
+        <input type="number" id="portagens" placeholder="Ex: 3.00" step="0.50" min="0">
+        <label class="sem-portagem">
+          <input type="checkbox" id="semPortagem" onchange="toggleSemPortagem()">
+          Sem portagem
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECÇÃO: Resumo calculado -->
+  <div class="resumo">
+    <div class="resumo-titulo">Resumo do serviço</div>
+    <div class="resumo-linha">
+      <span>Horas de espera</span>
+      <span id="r-horas">—</span>
+    </div>
+    <div class="resumo-linha">
+      <span>Km</span>
+      <span id="r-km">—</span>
+    </div>
+    <div class="resumo-linha">
+      <span>Total sem IVA</span>
+      <span id="r-sem-iva">—</span>
+    </div>
+    <div class="resumo-linha">
+      <span>IVA 6%</span>
+      <span id="r-iva">—</span>
+    </div>
+    <div class="resumo-linha">
+      <span>Portagens</span>
+      <span id="r-portagens">—</span>
+    </div>
+    <div class="resumo-total">
+      <span>Total da fatura</span>
+      <span id="r-total">—</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Botão fixo no fundo -->
+<div class="btn-guardar">
+  <button id="btnGuardar" onclick="guardar()">Guardar serviço</button>
+</div>
+
+<!-- Overlay e popups de feedback -->
+<div class="overlay" id="overlay"></div>
+
+<div class="feedback" id="feedbackSucesso">
+  <div class="feedback-icone">✅</div>
+  <div class="feedback-titulo">Serviço guardado!</div>
+  <div class="feedback-texto" id="feedbackTexto">O serviço foi adicionado ao calendário e à sheet.</div>
+  <button onclick="fecharFeedback(); limparFormulario()">Novo serviço</button>
+</div>
+
+<div class="feedback" id="feedbackErro">
+  <div class="feedback-icone">⚠️</div>
+  <div class="feedback-titulo">Algo correu mal</div>
+  <div class="feedback-texto" id="feedbackErroTexto">Tenta novamente.</div>
+  <button onclick="fecharFeedback()">Fechar</button>
+</div>
+
+<script>
+  // ─── CONFIGURAÇÃO ───────────────────────────────────────────
+  // Cola aqui o URL do teu Web App depois de publicar
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwcOVMK8vjt92tdRm5FO8SFLMztK7sIcNMsAfzLHMvL1aezTh6d3d4q5yGqsNZ_WURF/exec';
+
+  // Valores fixos (têm de coincidir com o script do Apps Script)
+  const VALOR_HORA = 6.00;
+  const VALOR_KM   = 0.38;
+  const KM_LOCAL   = 16.00;
+  const IVA        = 0.06;
+  // ────────────────────────────────────────────────────────────
+
+  let isLocal = false;
+
+  // Definir data de hoje por defeito
+  document.getElementById('data').valueAsDate = new Date();
+
+  // Atualizar resumo sempre que um campo muda
+  ['horas', 'km', 'portagens'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcular);
+  });
+
+  function toggleLocal() {
+    isLocal = !isLocal;
+    const btn = document.getElementById('btnLocal');
+    const inputKm = document.getElementById('km');
+    btn.classList.toggle('ativo', isLocal);
+    if (isLocal) {
+      inputKm.value = '';
+      inputKm.disabled = true;
+      inputKm.placeholder = '16,00 € fixo';
+    } else {
+      inputKm.disabled = false;
+      inputKm.placeholder = 'Ex: 80';
+    }
+    calcular();
+  }
+
+  function toggleSemPortagem() {
+    const checked = document.getElementById('semPortagem').checked;
+    const inputPortagem = document.getElementById('portagens');
+    if (checked) {
+      inputPortagem.value = '0';
+      inputPortagem.disabled = true;
+    } else {
+      inputPortagem.disabled = false;
+      inputPortagem.value = '';
+    }
+    calcular();
+  }
+
+  function fmt(val) {
+    return val.toFixed(2).replace('.', ',') + ' €';
+  }
+
+  function calcular() {
+    const horas     = parseFloat(document.getElementById('horas').value) || 0;
+    const km        = isLocal ? 0 : (parseFloat(document.getElementById('km').value) || 0);
+    const portagens = parseFloat(document.getElementById('portagens').value) || 0;
+
+    const totalHoras  = horas * VALOR_HORA;
+    const totalKm     = isLocal ? KM_LOCAL : (km * VALOR_KM);
+    const semIva      = totalHoras + totalKm;
+    const iva         = semIva * IVA;
+    const comIva      = semIva + iva;
+    const totalFatura = comIva + portagens;
+
+    document.getElementById('r-horas').textContent     = horas > 0 ? fmt(totalHoras) : '—';
+    document.getElementById('r-km').textContent        = (isLocal || km > 0) ? fmt(totalKm) : '—';
+    document.getElementById('r-sem-iva').textContent   = semIva > 0 ? fmt(semIva) : '—';
+    document.getElementById('r-iva').textContent       = semIva > 0 ? fmt(iva) : '—';
+    document.getElementById('r-portagens').textContent = portagens > 0 ? fmt(portagens) : '—';
+    document.getElementById('r-total').textContent     = totalFatura > 0 ? fmt(totalFatura) : '—';
+  }
+
+  async function guardar() {
+    const data       = document.getElementById('data').value;
+    const sinistrado = document.getElementById('sinistrado').value.trim();
+    const motivo     = document.getElementById('motivo').value.trim();
+    const base       = document.getElementById('base').value.trim();
+    const destino    = document.getElementById('destino').value.trim();
+    const horas      = document.getElementById('horas').value.trim();
+    const km         = isLocal ? 'Local' : document.getElementById('km').value.trim();
+    const portagens  = document.getElementById('portagens').value.trim() || '0';
+
+    // Validação básica
+    if (!data || !sinistrado || !motivo || !base || !destino || !horas || (!isLocal && !km)) {
+      mostrarErro('Preenche todos os campos antes de guardar.');
+      return;
+    }
+
+    // Título do evento no formato que o script reconhece
+    const tituloEvento = `Allianz | ${sinistrado} | ${motivo} | ${base} | ${destino} | ${horas} | ${km} | ${portagens}`;
+
+    const btn = document.getElementById('btnGuardar');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading"></span>A guardar…';
+
+    try {
+      const resp = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          acao: 'novoServico',
+          data: data,
+          titulo: tituloEvento,
+          sinistrado: sinistrado,
+          motivo: motivo,
+          base: base,
+          destino: destino,
+          horas: horas,
+          km: km,
+          portagens: portagens
+        })
+      });
+
+      const resultado = await resp.json();
+
+      if (resultado.sucesso) {
+        document.getElementById('feedbackTexto').textContent =
+          `Serviço de ${sinistrado} em ${new Date(data + 'T12:00:00').toLocaleDateString('pt-PT')} guardado com sucesso.`;
+        mostrarFeedback('feedbackSucesso');
+      } else {
+        mostrarErro(resultado.mensagem || 'Erro desconhecido.');
+      }
+    } catch (e) {
+      mostrarErro('Não foi possível ligar ao servidor. Verifica a ligação e tenta novamente.');
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = 'Guardar serviço';
+  }
+
+  function mostrarFeedback(id) {
+    document.getElementById('overlay').classList.add('visivel');
+    document.getElementById(id).classList.add('visivel');
+  }
+
+  function mostrarErro(msg) {
+    document.getElementById('feedbackErroTexto').textContent = msg;
+    mostrarFeedback('feedbackErro');
+  }
+
+  function fecharFeedback() {
+    document.getElementById('overlay').classList.remove('visivel');
+    document.querySelectorAll('.feedback').forEach(f => f.classList.remove('visivel'));
+  }
+
+  function limparFormulario() {
+    document.getElementById('data').valueAsDate = new Date();
+    ['sinistrado','motivo','base','destino','horas','km','portagens'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.disabled = false;
+    });
+    document.getElementById('semPortagem').checked = false;
+    if (isLocal) toggleLocal();
+    calcular();
+  }
+</script>
+</body>
+</html>
